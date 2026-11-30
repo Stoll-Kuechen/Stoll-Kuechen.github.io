@@ -41,6 +41,8 @@
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 
   --header-height: 107px;  /* header (83px) + breathing room (24px) */
+  --nav-logo-height: 50px;   /* logo.svg viewBox is trimmed to the artwork */
+  --media-fade: 160px;       /* fade depth where two background videos meet */
 
   --font-display: "Fraunces", "Georgia", serif;
   --font-body: "Inter", "Segoe UI", Arial, sans-serif;
@@ -166,7 +168,7 @@ header.scrolled {
 }
 
 .brand .nav-logo {
-  height: 62px;
+  height: var(--nav-logo-height);
   width: auto;
   flex: none;
   object-fit: contain;
@@ -293,6 +295,30 @@ header.scrolled {
   inset: 0;
   z-index: 1;
   background: rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+/* Two stacked background videos (hero → #kuechen) read as one clip unless
+   the seam is marked: the hero fades out to ink, the next section fades in
+   from ink, and a gold hairline sits on the dark seam. */
+.hero--fade-out::after {
+  background: linear-gradient(rgba(0, 0, 0, 0.45) calc(100% - var(--media-fade)), var(--ink-black));
+}
+
+.section--fade-in::after {
+  background: linear-gradient(var(--ink-black), rgba(0, 0, 0, 0.58) var(--media-fade), rgba(0, 0, 0, 0.5) 45%, rgba(0, 0, 0, 0.62));
+}
+
+.section--fade-in::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2;
+  width: min(220px, 50%);
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, var(--gold-soft), transparent);
   pointer-events: none;
 }
 
@@ -1041,6 +1067,7 @@ footer .copy {
 }
 
 @media (max-width: 620px) {
+  :root { --nav-logo-height: 40px; }
   .service-grid { grid-template-columns: 1fr; }
   .contact-box { padding: 26px; }
   .hero-meta { gap: 26px; }

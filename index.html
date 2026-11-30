@@ -61,7 +61,7 @@
 <header id="site-header">
   <div class="container nav">
     <a href="#hero" class="brand" aria-label="STOLL — Startseite">
-      <img src="resources/pictures/logo.svg" class="nav-logo" alt="STOLL" loading="eager" width="120" height="80" />
+      <img src="resources/pictures/logo.svg" class="nav-logo" alt="STOLL" loading="eager" width="176" height="50" />
     </a>
     <nav class="nav-links" aria-label="Hauptnavigation">
       <a href="#top" aria-current="page">Küchen</a>
@@ -99,7 +99,7 @@
 <main id="top">
 
   <!-- ===================== HERO ===================== -->
-  <section class="hero" id="hero">
+  <section class="hero hero--fade-out" id="hero">
     <!-- Looping background video (HERO_MEDIA=video). Autoplay needs muted +
          playsinline (MDN); the poster reuses the hero still so first paint / LCP
          and the validate.py poster check hold. Hidden for prefers-reduced-motion
@@ -131,7 +131,7 @@
   </section>
 
   <!-- ===================== KÜCHEN — NARRATIVE ===================== -->
-  <section id="kuechen" class="section--media">
+  <section id="kuechen" class="section--media section--fade-in">
     <img class="section-media-bg" src="resources/pictures/bg-leistungen.jpg" alt="Offene Stoll-Küche mit Blick in den angrenzenden Wohnbereich" loading="lazy" width="1402" height="1122" />
     <video class="section-media-bg" autoplay muted loop playsinline preload="metadata"
            poster="resources/pictures/bg-leistungen.jpg" aria-hidden="true">
@@ -313,7 +313,7 @@
         <div class="contact-box reveal">
           <div class="contact-person">
             <div class="contact-portrait">
-              <img src="resources/pictures/portrait-denny.jpg"
+              <img src="resources/pictures/portrait-denny-kontakt.jpg"
                    alt="Denny Stoll"
                    loading="lazy" width="150" height="150" />
             </div>
