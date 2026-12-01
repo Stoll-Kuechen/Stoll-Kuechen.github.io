@@ -1,68 +1,41 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#141210" />
-
-  <title>Impressum — STOLL</title>
-  <meta name="description" content="Impressum und Anbieterkennzeichnung gemäß § 5 DDG für STOLL Küchen · Wohnen, Inhaber Denny Stoll." />
-  <meta name="author" content="STOLL" />
-  <meta name="robots" content="noindex" />
-  <link rel="icon" type="image/svg+xml" href="resources/pictures/favicon.svg" />
-  <link rel="icon" type="image/png" sizes="32x32" href="resources/pictures/favicon-32.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="resources/pictures/favicon-192.png" />
-  <link rel="apple-touch-icon" href="resources/pictures/apple-touch-icon.png" />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <link rel="stylesheet" href="styles.css" />
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Impressum — STOLL</title>
+<meta name="description" content="" />
+<meta name="robots" content="noindex" />
+<link rel="icon" href="resources/pictures/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="resources/pictures/favicon-32.png" sizes="32x32" type="image/png" />
+<link rel="apple-touch-icon" href="resources/pictures/favicon-192.png" />
+<style>
+:root{--paper:#f4f1ea;--ink:#202020;--gray:#6b6660;--gold:#a9824a;--line:#e2dcd0}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+a{color:inherit}
+.wrap{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px 24px}
+.logo{width:min(420px,78vw);height:auto}
+.msg{margin:48px 0 0;font:400 clamp(1.3rem,3vw,1.7rem)/1.3 Georgia,"Times New Roman",serif}
+.msg em{color:var(--gold)}
+.contact{margin-top:20px;color:var(--gray)}
+.contact a{text-decoration:none;border-bottom:1px solid var(--line)}
+.legal{position:fixed;left:0;right:0;bottom:20px;text-align:center;font-size:.8rem;color:var(--gray)}
+.legal a{margin:0 10px;text-decoration:none}
+.page{max-width:760px;margin:0 auto;padding:48px 24px 96px}
+.page .back{display:inline-block;margin-bottom:40px}
+.page .back img{width:160px}
+.impressum-intro{color:var(--gray)}
+h1{font:400 2.2rem/1.2 Georgia,serif;margin:0 0 8px}
+h2{font:600 1.05rem/1.4 inherit;margin:0 0 8px}
+.impressum-section{margin:28px 0}
+.impressum-rule{height:1px;background:var(--line)}
+ul{padding-left:20px}
+</style>
 </head>
-
 <body>
-
-<header id="site-header" data-theme="light">
-  <div class="container nav">
-    <a href="index.html#hero" class="brand" aria-label="STOLL — Startseite">
-      <img src="resources/pictures/logo.svg" class="nav-logo" alt="STOLL" loading="eager" width="210" height="46" />
-    </a>
-    <nav class="nav-links" aria-label="Hauptnavigation">
-      <a href="index.html">Küchen</a>
-      <a href="wohnen.html">Wohnen</a>
-      <a href="ueber.html">Über STOLL</a>
-      <a href="index.html#kontakt" class="btn nav-cta">
-        Anfrage starten
-        <svg class="arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-    </nav>
-    <button class="hamburger" id="hamburger-btn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobile-drawer">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
-  </div>
-</header>
-
-<div class="mobile-overlay" id="mobile-overlay" aria-hidden="true"></div>
-
-<nav class="mobile-drawer" id="mobile-drawer" aria-label="Mobile Navigation" aria-hidden="true">
-  <button class="drawer-close" id="drawer-close" aria-label="Menü schließen">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-  </button>
-  <div class="drawer-links">
-    <a href="index.html" class="drawer-link">Küchen</a>
-    <a href="wohnen.html" class="drawer-link">Wohnen</a>
-    <a href="ueber.html" class="drawer-link">Über&nbsp;STOLL</a>
-    <a href="index.html#kontakt" class="drawer-link">Kontakt</a>
-    <a href="impressum.html" class="drawer-link" aria-current="page">Impressum</a>
-    <a href="datenschutz.html" class="drawer-link">Datenschutz</a>
-  </div>
-</nav>
-
-<main id="top">
-
+<div class="page">
+  <a class="back" href="index.html"><img src="resources/pictures/logo-full.svg" alt="STOLL – zur Startseite" width="160" height="45" /></a>
   <div class="impressum-content">
     <div class="container">
       <h1>Impressum</h1>
@@ -153,62 +126,6 @@
 
     </div>
   </div>
-
-</main>
-
-<footer>
-  <div class="container">
-    <nav class="foot-links" aria-label="Footer-Navigation">
-      <a href="index.html">Küchen</a>
-      <a href="wohnen.html">Wohnen</a>
-      <a href="ueber.html">Über STOLL</a>
-      <a href="impressum.html">Impressum</a>
-      <a href="datenschutz.html">Datenschutz</a>
-    </nav>
-    <div class="foot-rule"></div>
-    <p class="copy">
-      © 2026 STOLL · individuell geplant. Ganzheitlich gedacht. Präzise umgesetzt.<span class="copy-services"><br />
-      Küchen · Wohnen · Über STOLL</span>
-    </p>
-  </div>
-</footer>
-
-<script>
-  // --- hamburger + drawer ---
-  (function () {
-    var btn = document.getElementById('hamburger-btn');
-    var drawer = document.getElementById('mobile-drawer');
-    var overlay = document.getElementById('mobile-overlay');
-    var closeBtn = document.getElementById('drawer-close');
-    if (!btn || !drawer || !overlay) return;
-
-    function openDrawer() {
-      document.body.classList.add('drawer-open');
-      btn.setAttribute('aria-expanded', 'true');
-      drawer.setAttribute('aria-hidden', 'false');
-      overlay.setAttribute('aria-hidden', 'false');
-    }
-
-    function closeDrawer() {
-      document.body.classList.remove('drawer-open');
-      btn.setAttribute('aria-expanded', 'false');
-      drawer.setAttribute('aria-hidden', 'true');
-      overlay.setAttribute('aria-hidden', 'true');
-    }
-
-    btn.addEventListener('click', openDrawer);
-    overlay.addEventListener('click', closeDrawer);
-    if (closeBtn) { closeBtn.addEventListener('click', closeDrawer); }
-
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && document.body.classList.contains('drawer-open')) {
-        closeDrawer();
-        btn.focus();
-      }
-    });
-  })();
-</script>
-
-<script src="resources/js/nav-theme.js"></script>
+</div>
 </body>
 </html>
