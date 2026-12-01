@@ -41,8 +41,8 @@
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 
   --header-height: 107px;  /* header (83px) + breathing room (24px) */
-  --nav-logo-height: 50px;   /* logo.svg viewBox is trimmed to the artwork */
-  --media-fade: 160px;       /* fade depth where two background videos meet */
+  --nav-logo-height: 46px;   /* logo.svg: STOLL wordmark only, viewBox trimmed to it */
+  --nav-gutter: clamp(18px, 3.5vw, 56px); /* header spans the full width, not the 1180px content column */
 
   --font-display: "Fraunces", "Georgia", serif;
   --font-body: "Inter", "Segoe UI", Arial, sans-serif;
@@ -146,12 +146,22 @@ header {
     -webkit-backdrop-filter 0.4s var(--ease);
 }
 
-header.scrolled {
-  background: rgba(var(--light-rgb), 0.88);
-  backdrop-filter: blur(14px) saturate(1.4);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  border-bottom-color: rgba(138, 90, 54, 0.14);
-  box-shadow: 0 10px 30px rgba(45, 34, 25, 0.06);
+/* nav-theme.js sets data-theme from the section behind the header:
+   light = filled with that section's own colour (--nav-bg), so it blends;
+   dark  = fully transparent over video/photo/dark grounds, light type. */
+header[data-theme="light"] {
+  background: color-mix(in srgb, var(--nav-bg, var(--light)) 96%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+
+header[data-theme="dark"] { background: transparent; }
+
+/* The header floats over full-bleed video, so it uses the full viewport
+   width (logo far left, menu far right) instead of the content column. */
+.container.nav {
+  width: 100%;
+  padding-inline: var(--nav-gutter);
 }
 
 .nav {
@@ -171,13 +181,17 @@ header.scrolled {
   height: var(--nav-logo-height);
   width: auto;
   flex: none;
+  /* The gold underline hangs below the letters like a descender, so centring
+     the whole image leaves STOLL ~15% of its height too high. Centre the
+     letters on the nav line instead. */
+  margin-top: calc(var(--nav-logo-height) * 0.3);
   object-fit: contain;
   transition: filter 0.4s var(--ease);
 }
 
 .nav-links {
   display: flex;
-  gap: 36px;
+  gap: 40px;
   align-items: center;
   font-weight: 600;
   font-size: 0.95rem;
@@ -187,6 +201,7 @@ header.scrolled {
 .nav-links a:not(.btn) {
   position: relative;
   padding: 4px 0;
+  font-size: 1.08rem;
   transition: color 0.25s var(--ease);
 }
 
@@ -272,6 +287,12 @@ header.scrolled {
   position: relative;
   padding: 150px 0 90px;
   overflow: hidden;
+  /* full first screen: the next video section starts below the fold */
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 /* faint architectural grid behind the hero */
@@ -295,30 +316,6 @@ header.scrolled {
   inset: 0;
   z-index: 1;
   background: rgba(0, 0, 0, 0.45);
-  pointer-events: none;
-}
-
-/* Two stacked background videos (hero → #kuechen) read as one clip unless
-   the seam is marked: the hero fades out to ink, the next section fades in
-   from ink, and a gold hairline sits on the dark seam. */
-.hero--fade-out::after {
-  background: linear-gradient(rgba(0, 0, 0, 0.45) calc(100% - var(--media-fade)), var(--ink-black));
-}
-
-.section--fade-in::after {
-  background: linear-gradient(var(--ink-black), rgba(0, 0, 0, 0.58) var(--media-fade), rgba(0, 0, 0, 0.5) 45%, rgba(0, 0, 0, 0.62));
-}
-
-.section--fade-in::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 2;
-  width: min(220px, 50%);
-  height: 1px;
-  transform: translateX(-50%);
-  background: linear-gradient(90deg, transparent, var(--gold-soft), transparent);
   pointer-events: none;
 }
 
@@ -359,41 +356,43 @@ header.scrolled {
 .drawer-link[aria-current="page"] { color: var(--gold); }
 
 /* =============================================================
-   DARK-TOP NAV OVERRIDES
-   Applied on pages whose first section is dark (hero video /
-   section--media). Attribute: data-top-dark on <body>.
-   Only active when the header is NOT yet scrolled (transparent).
+   DARK NAV OVERRIDES
+   Light logo/type whenever the header sits over a video, photo or
+   dark ground (data-theme="dark", set by resources/js/nav-theme.js).
    ============================================================= */
-[data-top-dark] header:not(.scrolled) .nav-logo {
+header[data-theme="dark"] .nav-logo {
   filter: brightness(0) invert(1);
 }
 
-[data-top-dark] header:not(.scrolled) .nav-links a:not(.btn) {
+header[data-theme="dark"] .nav-links a:not(.btn) {
   color: rgba(255, 255, 255, 0.88);
 }
 
-[data-top-dark] header:not(.scrolled) .nav-links a:not(.btn):hover {
+header[data-theme="dark"] .nav-links a:not(.btn):hover {
   color: var(--white);
 }
 
-[data-top-dark] header:not(.scrolled) .nav-links a[aria-current="page"] {
+header[data-theme="dark"] .nav-links a[aria-current="page"] {
   color: var(--gold-bright);
 }
 
-[data-top-dark] header:not(.scrolled) .nav-links a:not(.btn)::after {
+header[data-theme="dark"] .nav-links a:not(.btn)::after {
   background: var(--white);
 }
 
-[data-top-dark] header:not(.scrolled) .hamburger span {
+header[data-theme="dark"] .hamburger span {
   background: var(--white);
 }
 
-[data-top-dark] header:not(.scrolled) .hamburger {
+header[data-theme="dark"] .hamburger {
   border-color: rgba(255, 255, 255, 0.25);
 }
 
+/* hero copy shares the header's left edge (--nav-gutter), so logo, eyebrow
+   and headline form one line over the full-bleed video */
 .hero .container {
-  width: min(1400px, 92%);
+  width: 100%;
+  padding-inline: var(--nav-gutter);
 }
 
 .hero-grid {
@@ -403,8 +402,10 @@ header.scrolled {
   grid-template-columns: 1fr;
   gap: 0;
   align-items: center;
-  max-width: 720px;
 }
+
+/* the 720px cap keeps the line length; it no longer centres the block */
+.hero-copy { max-width: 720px; }
 
 .hero .eyebrow {
   display: inline-flex;
@@ -441,33 +442,12 @@ header.scrolled {
   margin-bottom: 36px;
 }
 
-.hero-meta {
-  margin-top: 46px;
-  display: flex;
-  gap: 40px;
-  flex-wrap: wrap;
-  width: 100%;
-  justify-content: space-between;
-}
-
-.hero-meta .stat strong {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 2rem;
-  line-height: 1;
-  color: var(--gold);
-}
-
-.hero-meta .stat span {
-  font-size: 0.86rem;
-  color: rgba(var(--light-rgb), 0.75);
-}
-
 /* =============================================================
    SECTION SCAFFOLD
    ============================================================= */
 section {
-  padding: 110px 0;
+  /* generous vertical rhythm: one calm idea per screen */
+  padding: clamp(110px, 13vw, 200px) 0;
   position: relative;
 }
 
@@ -799,6 +779,8 @@ section {
 }
 
 .contact-line:hover .value { color: var(--gold); }
+/* the service-area line is plain text, not a link */
+div.contact-line:hover, div.contact-line:hover .value { color: var(--ink); }
 
 /* boss portrait in contact box */
 .contact-person {
@@ -1067,10 +1049,9 @@ footer .copy {
 }
 
 @media (max-width: 620px) {
-  :root { --nav-logo-height: 40px; }
+  :root { --nav-logo-height: 36px; }
   .service-grid { grid-template-columns: 1fr; }
   .contact-box { padding: 26px; }
-  .hero-meta { gap: 26px; }
   .nav .btn { padding: 12px 18px; }
 }
 
@@ -1333,6 +1314,10 @@ footer .copy {
 }
 .o-watermark svg { width: 100%; height: 100%; display: block; }
 
+/* Hero: lift the O above the video scrim (.hero::after, z 1) but keep it
+   under the copy (.hero-grid, z 2, later in the DOM), so it actually reads. */
+.hero .o-watermark { z-index: 2; color: var(--white); opacity: 0.14; }
+
 /* Section divider: centered O between large content blocks. */
 .o-divider { display: flex; align-items: center; justify-content: center; gap: 18px; margin: clamp(48px, 8vw, 96px) 0; }
 .o-divider::before, .o-divider::after { content: ""; height: 1px; flex: 1; max-width: 160px; background: linear-gradient(90deg, transparent, var(--paper-line), transparent); }
@@ -1349,18 +1334,6 @@ footer .copy {
   color: var(--gold); opacity: 0; transition: opacity .35s var(--ease);
 }
 .service-card:hover .o-corner, .teaser-card:hover .o-corner { opacity: 0.8; }
-
-/* Wohnen one-pager: alternating media+text areas. */
-.wohnen-area { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; margin: clamp(40px, 7vw, 88px) 0; position: relative; }
-.wohnen-area:nth-child(even) .wohnen-media { order: 2; }
-.wohnen-media { position: relative; border-radius: var(--radius-lg); overflow: hidden; background: var(--paper); box-shadow: var(--shadow); }
-.wohnen-media img,
-.wohnen-media video { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* video sits over the <img> poster (reduced-motion fallback / orphan-ref). */
-.wohnen-media video { position: absolute; inset: 0; }
-@media (prefers-reduced-motion: reduce) { .wohnen-media video { display: none; } }
-.wohnen-copy h2 { font-family: var(--font-display); font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
-@media (max-width: 860px) { .wohnen-area { grid-template-columns: 1fr; } .wohnen-area:nth-child(even) .wohnen-media { order: 0; } }
 
 /* Teaser cards (home → Wohnen / Über). */
 .teaser-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
@@ -1386,3 +1359,858 @@ footer .copy {
 }
 .btn-text .arrow { transition: transform .3s var(--ease); }
 .teaser-card:hover .btn-text .arrow { transform: translateX(4px); }
+
+/* =============================================================
+   INTRO (first visit per session, home page only)
+   html.intro is set by an inline head script before first paint;
+   resources/js/home-motion.js swaps it for .intro-out after ~1.5s.
+   ============================================================= */
+.intro-screen { display: none; }
+
+html.intro .intro-screen,
+html.intro-out .intro-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink-black);
+  cursor: pointer;
+  transition: opacity 0.9s var(--ease), visibility 0.9s;
+}
+
+/* pointer-events off the moment the fade starts: a click during the fade
+   must reach the page (nav), not the vanishing screen */
+html.intro-out .intro-screen { opacity: 0; visibility: hidden; pointer-events: none; }
+html.intro body { overflow: hidden; }
+/* hero copy waits under the curtain, then rises as it lifts */
+html.intro .hero-anim { animation-play-state: paused; }
+
+.intro-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  animation: intro-in 0.9s var(--ease) both;
+}
+
+.intro-mark img { width: clamp(240px, 34vw, 460px); height: auto; }
+
+.intro-line {
+  display: block;
+  width: clamp(120px, 14vw, 180px);
+  height: 1px;
+  background: var(--gold-bright);
+  transform-origin: left;
+  animation: intro-line 1.2s var(--ease) 0.25s both;
+}
+
+@keyframes intro-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes intro-line {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* =============================================================
+   STATEMENT — the brand line, word by word as the page scrolls
+   ============================================================= */
+.statement {
+  background: var(--paper);
+  padding: clamp(110px, 18vh, 200px) 0 clamp(72px, 10vh, 120px);
+}
+
+.statement-text {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 6.4vw, 6rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  max-width: 14ch;
+}
+
+.statement-text .sw {
+  color: rgba(42, 37, 32, 0.14);
+  transition: color 0.5s var(--ease);
+}
+
+.statement-text .sw.on { color: var(--ink); }
+.statement-text em { font-style: italic; }
+.statement-text .sw.on em { color: var(--gold); }
+
+/* =============================================================
+   REELS — Wohnbereiche as portrait video tiles, swiped sideways
+   ============================================================= */
+.reels {
+  /* same greige as Kontakt: from the statement on, the page stays light */
+  background: var(--greige);
+  color: var(--ink);
+  /* Kontakt follows in the same greige, so its top padding already gives
+     the air; a full bottom padding here would double it into a hole */
+  padding: clamp(72px, 10vw, 128px) 0 clamp(16px, 2vw, 32px);
+}
+
+.reels-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 36px;
+}
+
+.reels-head h2 {
+  font-size: clamp(2rem, 4.4vw, 3.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.reels-head h2 em { color: var(--gold); font-style: italic; }
+
+.reels-link {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+  white-space: nowrap;
+  padding-bottom: 4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+  transition: border-color 0.25s var(--ease);
+}
+
+.reels-link:hover { border-bottom-color: var(--gold); }
+
+.reels-row {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  /* first tile starts on the content column, the row bleeds to the right */
+  padding: 0 max(4%, calc((100% - 1180px) / 2));
+  scroll-padding-inline: max(4%, calc((100% - 1180px) / 2));
+  scrollbar-width: none;
+}
+
+.reels-row::-webkit-scrollbar { display: none; }
+.reels-row:focus-visible { outline: 2px solid var(--gold); outline-offset: 6px; }
+
+.reel {
+  position: relative;
+  flex: none;
+  width: clamp(220px, 24vw, 320px);
+  aspect-ratio: 9 / 16;
+  border-radius: var(--radius);
+  overflow: hidden;
+  scroll-snap-align: start;
+  background: var(--paper);
+  box-shadow: var(--shadow-soft);
+  color: var(--white);
+}
+
+.reel video,
+.reel img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s var(--ease);
+}
+
+.reel:hover video,
+.reel:hover img { transform: scale(1.05); }
+
+.reel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(0, 0, 0, 0.3), transparent 22%, transparent 58%, rgba(0, 0, 0, 0.7));
+  pointer-events: none;
+}
+
+/* story-style progress bar on video tiles */
+.reel-bar {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 1;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.reel-bar span {
+  display: block;
+  height: 100%;
+  background: var(--white);
+  transform-origin: left;
+  transform: scaleX(0); /* set from the clip's currentTime (home-motion.js) */
+  transition: transform 0.3s linear;
+}
+
+/* idle tiles rest slightly dimmed; the playing one is the "open story" */
+.reel video { filter: saturate(0.85) brightness(0.92); transition: transform 0.8s var(--ease), filter 0.4s var(--ease); }
+.reel.is-playing video { filter: none; }
+
+.reel-label {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 16px;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-mark, .intro-line { animation: none; }
+  .statement-text .sw { transition: none; }
+}
+
+/* =============================================================
+   SHOWCASE — photo → laptop → planning drawing (DS Render)
+   home-motion.js drives three 0..1 custom properties from scroll:
+   --zoom (laptop scale), --app (DS Render window), --to2d (3D -> 2D),
+   --split (both views side by side), --move (step back).
+   ============================================================= */
+.showcase {
+  height: 560vh;
+  padding: 0;
+  background: var(--paper);
+  --zoom: 1;
+  --app: 0;
+  --pfade: 0;
+  --to2d: 0;
+  --split: 0;
+  --move: 0;
+}
+
+.showcase-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.showcase-laptop {
+  width: min(980px, 84vw);
+  transform:
+    translateX(calc(var(--move) * -22%))
+    scale(calc(var(--zoom) * (1 - var(--move) * 0.3)));
+  will-change: transform;
+}
+
+.laptop-screen {
+  padding: 1.5%;
+  background: #1c1c1e;
+  border-radius: 22px 22px 8px 8px;
+  box-shadow: 0 0 0 1px #3a3a3c inset, 0 40px 80px rgba(45, 34, 25, calc(var(--move) * 0.25));
+}
+
+.laptop-display {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--paper);
+  container-type: inline-size; /* the DS Render window scales in cqw */
+}
+
+.laptop-display > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+
+.laptop-base {
+  position: relative;
+  height: clamp(10px, 1.6vw, 18px);
+  width: 114%;
+  margin-left: -7%;
+  background: linear-gradient(#e4e1db, #b3aea6);
+  border-radius: 0 0 18px 18px;
+}
+
+.laptop-base::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 14%;
+  height: 45%;
+  transform: translateX(-50%);
+  background: #c9c5be;
+  border-radius: 0 0 8px 8px;
+}
+
+.showcase-copy {
+  position: absolute;
+  top: 50%;
+  right: var(--nav-gutter);
+  width: min(420px, 32vw);
+  /* fades in over the second half of the step-back, once the laptop has
+     cleared the space (opacity clamps below 0 / above 1) */
+  opacity: calc((var(--move) - 0.5) * 2.2);
+  transform: translateY(calc(-50% + (1 - var(--move)) * 40px));
+}
+
+.showcase-copy h2 {
+  font-size: clamp(2.2rem, 4vw, 3.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  margin: 14px 0 18px;
+}
+
+.showcase-copy h2 em { color: var(--gold); font-style: italic; }
+.showcase-copy p { font-size: 1.08rem; color: var(--gray); }
+
+@media (max-width: 860px) {
+  .showcase { height: 260vh; }
+  .showcase-laptop {
+    width: 88vw;
+    transform:
+      translateY(calc(var(--move) * -18vh))
+      scale(calc(var(--zoom) * (1 - var(--move) * 0.08)));
+  }
+  .showcase-copy {
+    top: auto;
+    bottom: 7vh;
+    left: var(--nav-gutter);
+    right: var(--nav-gutter);
+    width: auto;
+    transform: translateY(calc((1 - var(--move)) * 30px));
+  }
+}
+
+/* reduced motion: no scroll scene, just the finished state in normal flow */
+.showcase.is-static { height: auto; padding: clamp(80px, 10vw, 140px) 0; }
+.showcase.is-static .showcase-stage { position: static; height: auto; flex-direction: column; gap: 48px; }
+.showcase.is-static .showcase-laptop { transform: none; }
+.showcase.is-static .showcase-copy { position: static; transform: none; width: auto; max-width: 560px; padding: 0 var(--nav-gutter); }
+
+/* quiet link to the story page under the owner's portrait */
+.contact-story {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--gold-text);
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+}
+
+.contact-story:hover { border-bottom-color: var(--gold); }
+
+/* =============================================================
+   LEISTUNGEN — light split: big heading left, two short lines right
+   ============================================================= */
+.lead-split {
+  background: var(--paper);
+  /* follows the statement on the same paper: its bottom padding is the gap */
+  padding-top: clamp(24px, 3vw, 48px);
+}
+
+.lead-split h2 { font-size: clamp(1.7rem, 2.8vw, 2.5rem); }
+
+.lead-split-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 32px clamp(32px, 6vw, 96px);
+  align-items: end;
+}
+
+.lead-split .section-head { margin-bottom: 0; }
+.lead-split-copy { display: grid; gap: 14px; color: var(--gray); }
+.lead-split-copy .lead { color: var(--ink); }
+
+@media (max-width: 860px) {
+  .lead-split-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 620px) {
+  .reels-head { flex-direction: column; align-items: flex-start; }
+}
+
+/* Reels arrows: frosted, translucent circles over the row's edges.
+   Hover glides the row slowly, click moves one tile (home-motion.js). */
+.reels-track { position: relative; }
+
+.reels-nudge {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.28);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--white);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: background 0.3s var(--ease), transform 0.3s var(--ease);
+}
+
+.reels-nudge[hidden] { display: none; }
+.reels-nudge:hover { background: rgba(255, 255, 255, 0.45); transform: translateY(-50%) scale(1.06); }
+.reels-nudge:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.reels-nudge--next { right: var(--nav-gutter); }
+.reels-nudge--prev { left: var(--nav-gutter); }
+
+/* touch devices swipe; no arrows there */
+@media (hover: none) { .reels-nudge { display: none; } }
+
+/* =============================================================
+   WOHNEN — room by room (wohnen-rooms.js) + closing
+   The rooms section is a tall track; .rooms-stage stays pinned while the
+   scroll position picks the room.
+   ============================================================= */
+.rooms { height: 620vh; padding: 0; background: var(--paper); }
+
+.rooms-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+  padding: calc(var(--header-height) - 20px) var(--nav-gutter) 32px;
+}
+
+.rooms-count { font-family: var(--font-mono); font-size: 0.85rem; letter-spacing: 0.14em; color: var(--gray); }
+.rooms-count b { color: var(--gold-text); font-weight: 600; }
+
+.rooms-texts { position: relative; height: clamp(190px, 26vh, 260px); margin: 18px 0 28px; }
+.room-text {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+}
+.room-text.on { opacity: 1; transform: none; pointer-events: auto; }
+.room-text h2 { font-size: clamp(2.4rem, 4.6vw, 4.2rem); line-height: 1; letter-spacing: -0.02em; margin-bottom: 16px; }
+.room-text p { font-size: 1.15rem; color: var(--gray); max-width: 24em; }
+
+.room-more,
+.rooms-nav button,
+.rd-nav button,
+.rd-close { all: unset; cursor: pointer; }
+.room-more {
+  margin-top: 14px;
+  display: inline-block;
+  font-weight: 600;
+  color: var(--gold-text);
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+}
+
+.rooms-hint {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 18px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+  transition: opacity 0.4s;
+}
+.rooms-hint i { font-style: normal; animation: rooms-nudge 1.6s ease-in-out infinite; }
+.rooms-hint.gone { opacity: 0; }
+@keyframes rooms-nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+
+.rooms-nav { list-style: none; display: grid; gap: 6px; padding: 0; margin: 0; }
+.rooms-nav button {
+  position: relative;
+  padding: 4px 0 4px 18px;
+  font-size: 0.95rem;
+  color: var(--gray);
+  transition: color 0.3s;
+}
+.rooms-nav button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 8px;
+  height: 1px;
+  background: currentColor;
+  transition: width 0.3s var(--ease);
+}
+.rooms-nav button.on { color: var(--ink); font-weight: 600; }
+.rooms-nav button.on::before { width: 12px; background: var(--gold); }
+.room-more:focus-visible,
+.rooms-nav button:focus-visible,
+.rd-nav button:focus-visible,
+.rd-close:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+
+.rooms-media {
+  position: relative;
+  height: min(74vh, 720px);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  background: var(--greige);
+  cursor: zoom-in;
+}
+/* the new room slides up into place, the previous one moves on upwards */
+.room-media {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  transform: translateY(8%);
+  transition: opacity 0.6s var(--ease), transform 0.8s var(--ease);
+}
+.room-media.on { opacity: 1; transform: none; }
+.room-media.past { transform: translateY(-6%); }
+.room-media img,
+.room-media video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.06);
+  transition: transform 1.6s var(--ease);
+}
+.room-media.on img,
+.room-media.on video { transform: none; }
+
+/* story bar: one segment per room, filling as the visitor scrolls */
+.rooms-bar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
+.rooms-bar span { height: 3px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.rooms-bar i { display: block; height: 100%; background: var(--gold); transform-origin: left; transform: scaleX(0); }
+
+/* room dialog: picture left, full text right */
+.room-dialog {
+  margin: auto;
+  border: 0;
+  padding: 0;
+  width: min(1100px, 92vw);
+  max-height: 88vh;
+  overflow: hidden;
+  display: none;
+  grid-template-columns: 1.3fr 1fr;
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  box-shadow: var(--shadow-lift);
+}
+.room-dialog[open] { display: grid; }
+.room-dialog::backdrop { background: rgba(20, 18, 16, 0.6); backdrop-filter: blur(4px); }
+.rd-media { position: relative; min-height: 420px; background: var(--greige); }
+.rd-media img,
+.rd-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rd-copy { padding: clamp(28px, 4vw, 56px); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.rd-no { font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.14em; color: var(--gold-text); }
+.rd-copy h2 { font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.04; }
+.rd-text { color: var(--gray); }
+.rd-nav { display: flex; gap: 18px; margin-top: 10px; }
+.rd-nav button { color: var(--gold-text); font-weight: 600; }
+.rd-close {
+  position: absolute;
+  top: 12px;
+  right: 18px;
+  z-index: 2;
+  font-size: 1.8rem;
+  line-height: 1;
+  color: var(--white);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+
+@media (max-width: 860px) {
+  .rooms-stage { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-items: start; gap: 20px; }
+  .rooms-media-wrap { order: -1; }
+  .rooms-media { height: 44vh; }
+  .rooms-texts { height: 190px; margin: 8px 0 12px; }
+  .rooms-hint { display: none; }
+  .rooms-nav { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .room-dialog { grid-template-columns: 1fr; }
+  .rd-media { min-height: 240px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-text, .room-media, .room-media img { transition: none; }
+  .room-media { transform: none; }
+  .rooms-hint i { animation: none; }
+}
+
+.closing { background: var(--greige); }
+.closing-inner { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.closing .section-head { max-width: 760px; margin-bottom: 24px; }
+
+/* Wohnen closing over its video: tall, light copy over the media scrim */
+.closing--media { min-height: 80vh; display: flex; align-items: center; }
+.closing--media .closing-inner { width: min(1180px, 92%); }
+.closing--media .lead { color: var(--light); }
+
+
+/* "KI-generiert" label on the AI picture, visible while the picture shows */
+/* AI picture: fills the display, then glides into the DS Render 3D view
+   (the canvas rect, same percentages as .dsw-canvas) and fades there */
+.sc-photo-wrap {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--app) * 26%);
+  left: calc(var(--app) * 19.375%);
+  width: calc(100% - var(--app) * 20%);
+  height: calc(100% - var(--app) * 29.89%);
+  overflow: hidden;
+  opacity: calc(1 - var(--pfade));
+}
+
+.sc-photo-wrap .sc-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.ki-badge {
+  position: absolute;
+  right: 2.2cqw;
+  bottom: 2.2cqw;
+  z-index: 1;
+  padding: 0.5cqw 1.1cqw;
+  border-radius: 999px;
+  background: rgba(32, 32, 32, 0.62);
+  color: #f4f1ea;
+  font-family: var(--font-body);
+  font-size: clamp(10px, 1.2cqw, 13px);
+  letter-spacing: 0.02em;
+}
+
+/* DS Render window: edited app screenshot + live title and canvas. The
+   percentages are the screenshot's own regions (2880x1800 original). */
+.dsw { position: absolute; inset: 0; z-index: 2; opacity: var(--app); }
+.dsw-shot { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.dsw-title {
+  position: absolute;
+  left: 19.65%;
+  top: 20%;
+  height: 3.1%;
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: start;
+  align-items: center;
+  gap: 0.8cqw;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 0.78cqw;
+  color: #1f1f1f;
+}
+
+.dsw-title b { font-weight: 700; }
+.dsw-pill {
+  margin-left: 5.6cqw;
+  padding: 0.1cqw 0.6cqw;
+  border: 1px solid #d9b98d;
+  border-radius: 999px;
+  background: #fbf1e3;
+  font-size: 0.62cqw;
+}
+
+.dsw-canvas {
+  position: absolute;
+  left: 19.375%;
+  top: 26%;
+  width: 80%;
+  height: 70.11%;
+  overflow: hidden;
+  background: #fff;
+}
+
+
+/* 2D front view in DS Render's current Frontansicht style */
+.fv-wall { fill: #dcdcdc; }
+.fv-wall-edge { fill: none; stroke: #111; stroke-width: 28; }
+.fv-front { fill: #e6dccb; stroke: #2f63c9; stroke-width: 6; }
+.fv-glass { fill: #eef3f2; stroke: #2f63c9; stroke-width: 5; }
+.fv-door { fill: none; stroke: #2f63c9; stroke-width: 5; stroke-dasharray: 28 22; }
+.fv-handle { stroke: #2f63c9; stroke-width: 10; stroke-linecap: round; }
+.fv-tag rect { fill: #fff; stroke: #111; stroke-width: 6; }
+.fv-tag text { font: 700 95px ui-monospace, Menlo, monospace; text-anchor: middle; fill: #111; }
+.fv-plinth { fill: #d3c6b1; } /* recessed plinth in a slightly darker front tone, as in the picture */
+.fv-top { fill: #b98a57; stroke: #8a6238; stroke-width: 4; }
+.fv-win-frame { fill: #2e3438; }
+.fv-win-sash { fill: #3a3f44; } /* anthracite sashes like the real window */
+.fv-win-handle { fill: #c9ccd0; stroke: #2a2a2a; stroke-width: 4; }
+.fv-win-glass { fill: #bfe1ea; stroke: #111; stroke-width: 6; }
+.fv-open { fill: none; stroke: #777; stroke-width: 6; }
+.fv-dim line { stroke: #111; stroke-width: 9; }
+.fv-dim text { font: 700 110px ui-monospace, Menlo, monospace; fill: #111; text-anchor: middle; }
+
+/* Window title follows the canvas: Perspektive -> Frontansicht -> both */
+.dsw-title > b { grid-row: 1; grid-column: 1; }
+.dsw-t3d { opacity: calc(1 - var(--to2d)); }
+.dsw-t2d { opacity: calc(var(--to2d) - var(--split)); }
+.dsw-tboth { opacity: var(--split); }
+.dsw-pill { grid-row: 1; grid-column: 2; }
+
+/* Canvas panes: 3D fills it, cross-fades to 2D, then both share it */
+.dsw-pane { position: absolute; top: 0; bottom: 0; overflow: hidden; background: #fff; }
+.dsw-pane-3d {
+  left: 0;
+  width: calc(100% - var(--split) * 50%);
+  /* shown as 3D, hidden while 2D stands alone, back for the split */
+  opacity: calc(1 - var(--to2d) + var(--split));
+}
+.dsw-pane-3d img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dsw-fly { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: calc(1 - var(--split)); }
+@media (prefers-reduced-motion: reduce) { .dsw-fly { display: none; } }
+.dsw-pane-2d {
+  right: 0;
+  width: calc(100% - var(--split) * 50%);
+  opacity: var(--to2d);
+  border-left: calc(var(--split) * 2px) solid #d6d2cb;
+}
+.dsw-pane-2d .fv { position: absolute; inset: 5% 3% 4%; width: 94%; height: 91%; }
+
+.dsw-pane-label {
+  position: absolute;
+  top: 1.1cqw;
+  left: 1.1cqw;
+  padding: 0.25cqw 0.7cqw;
+  border-radius: 999px;
+  background: rgba(32, 32, 32, 0.72);
+  color: #f4f1ea;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 0.7cqw;
+  opacity: var(--split);
+}
+
+.fv-filler { fill: #e6dccb; stroke: #2f63c9; stroke-width: 6; }
+
+/* =============================================================
+   ÜBER UNS — the owner's story in chapters
+   ============================================================= */
+.ueber-hero { background: var(--paper); padding: calc(var(--header-height) + clamp(24px, 4vw, 56px)) 0 clamp(72px, 9vw, 140px); }
+.ueber-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: center;
+}
+.ueber-hero h1 { font-size: clamp(2.6rem, 5.4vw, 5rem); line-height: 1.02; letter-spacing: -0.03em; }
+.ueber-hero h1 em { color: var(--gold); font-style: italic; }
+.ueber-portrait { margin: 0; position: relative; }
+.ueber-portrait { justify-self: end; }
+.ueber-portrait img {
+  /* capped so headline and portrait share the first screen */
+  width: auto;
+  max-width: 100%;
+  height: min(68vh, 620px);
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 18%;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  display: block;
+}
+.ueber-portrait figcaption {
+  margin-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gray);
+}
+
+/* longer scroll-lit sentences (Über) and the quiet line beneath one */
+.statement-text--long { font-size: clamp(2.1rem, 4.4vw, 4.2rem); line-height: 1.1; max-width: 22ch; }
+.statement-eyebrow {
+  display: block;
+  margin-bottom: 28px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+.statement-note { margin-top: clamp(32px, 4vw, 56px); max-width: 38em; font-size: 1.1rem; color: var(--gray); }
+
+.ueber-split { background: var(--paper); }
+.ueber-split-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: center;
+}
+.ueber-split-media { margin: 0; }
+.ueber-split-media img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); display: block; }
+.ueber-split-copy h2 { font-size: clamp(2rem, 3.6vw, 3.2rem); line-height: 1.05; letter-spacing: -0.02em; margin: 14px 0 20px; }
+.ueber-split-copy h2 em { color: var(--gold); font-style: italic; }
+.ueber-split-copy p { color: var(--gray); font-size: 1.08rem; max-width: 32em; }
+
+.promises { background: var(--greige); }
+.promise-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 40px);
+}
+.promise-grid li { background: var(--paper); border-radius: var(--radius); padding: clamp(24px, 3vw, 40px); box-shadow: var(--shadow-soft); }
+.promise-grid .o-mark { display: block; width: 26px; height: 35px; color: var(--gold); margin-bottom: 18px; }
+.promise-grid h3 { font-size: 1.6rem; margin-bottom: 10px; }
+.promise-grid p { color: var(--gray); }
+
+@media (max-width: 860px) {
+  .ueber-hero-grid, .ueber-split-grid, .promise-grid { grid-template-columns: 1fr; }
+  .ueber-portrait { justify-self: start; }
+  .ueber-portrait img { height: auto; width: 100%; max-width: 420px; }
+}
+
+/* =============================================================
+   SO ARBEITE ICH — three quiet steps, the studio comes to you
+   ============================================================= */
+.way { background: var(--paper); }
+.way h2 em { color: var(--gold); font-style: italic; }
+.way-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 64px);
+}
+.way-steps li { border-top: 1px solid var(--paper-line); padding-top: 24px; }
+.way-no {
+  display: block;
+  margin-bottom: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  color: var(--gold-text);
+}
+.way-steps h3 { font-size: clamp(1.4rem, 2vw, 1.75rem); margin-bottom: 10px; }
+.way-steps p { color: var(--gray); }
+.way-note {
+  margin-top: clamp(36px, 5vw, 64px);
+  font-size: 0.95rem;
+  color: var(--gray);
+  font-style: italic;
+}
+@media (max-width: 860px) {
+  .way-steps { grid-template-columns: 1fr; }
+}
